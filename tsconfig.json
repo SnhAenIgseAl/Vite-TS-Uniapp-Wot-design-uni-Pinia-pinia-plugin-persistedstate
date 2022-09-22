@@ -16,6 +16,7 @@
     "paths": {
       "@/*": ["src/*"]
     },
+	"types": ["@dcloudio/types"],
     "typeRoots": ["./node_modules/@types/", "./types"]
   },
   "include": ["src/**/*.ts", "types/*.d.ts", "src/**/*.tsx", "src/**/*.vue", "vite.config.ts"],
