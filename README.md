@@ -14,3 +14,120 @@ npm i pinia --legacy-peer-deps
 推荐一个vue3脚手架
 
 [https://gitee.com/xuanxiaoqian/qian-cli](https://gitee.com/xuanxiaoqian/qian-cli)
+
+
+
+
+
+## 1. tailwindCss
+
+~~~sh
+npm install -D tailwindcss postcss autoprefixer
+~~~
+
+`tailwind.config.cjs`
+
+~~~js
+module.exports = {
+  content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+~~~
+
+`postcss.config.cjs`
+
+~~~js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+~~~
+
+`App.vue`
+
+~~~css
+<style>
+@import 'tailwindcss/tailwind.css';
+</style>
+~~~
+
+
+
+~~~sh
+npm install -D postcss-class-rename css-byebye
+~~~
+
+`vite.config.ts`
+
+~~~ts
+import { defineConfig } from 'vite'
+import uni from '@dcloudio/vite-plugin-uni'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import AutoImport from 'unplugin-auto-import/vite'
+import { uniPostcssPlugin } from '@dcloudio/uni-cli-shared'
+
+import { resolve } from 'path'
+
+export default defineConfig({
+  plugins: [
+    uni(),
+    vueJsx(),
+    AutoImport({
+      imports: ['vue', 'vue-router'],
+      dts: 'types/auto-imports.d.ts',
+    }),
+  ],
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, './src'),
+    },
+  },
+  css: {
+    postcss: {
+      plugins: [
+        require('postcss-import')({
+          resolve(id: any) {
+            if (id.startsWith('~@/')) {
+              return resolve(process.env.UNI_INPUT_DIR as string, id.substr(3))
+            } else if (id.startsWith('@/')) {
+              return resolve(process.env.UNI_INPUT_DIR as string, id.substr(2))
+            } else if (id.startsWith('/') && !id.startsWith('//')) {
+              return resolve(process.env.UNI_INPUT_DIR as string, id.substr(1))
+            }
+            return id
+          },
+        }),
+        require('tailwindcss')(),
+        // 根据平台差异进行不同的样式处理
+        ...(process.env.UNI_PLATFORM !== 'h5'
+          ? [
+              // 使用postcss-class-name 包将小程序不支持的类名转换为支持的类名
+              require('postcss-class-rename')({
+                '\\\\:': '--',
+                '\\\\/': '--',
+                '\\\\.': '--',
+                // '.:': '--',
+                '\\*': '--',
+              }),
+              require('css-byebye')({
+                rulesToRemove: [/\*/],
+                map: false,
+              }),
+            ]
+          : []),
+        /* ******* */
+        uniPostcssPlugin(),
+        require('autoprefixer')({
+          remove: true,
+        }),
+      ],
+    },
+  },
+})
+~~~
+
