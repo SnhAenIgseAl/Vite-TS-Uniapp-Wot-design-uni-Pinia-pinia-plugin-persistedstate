@@ -131,3 +131,59 @@ export default defineConfig({
 })
 ~~~
 
+运行后如果出现class任意值在APP失效例如 w-[200rpx] 则使用下面配置
+
+`vite.config.ts`
+
+~~~ts
+import { defineConfig } from 'vite'
+import uni from '@dcloudio/vite-plugin-uni'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import AutoImport from 'unplugin-auto-import/vite'
+import { uniPostcssPlugin } from '@dcloudio/uni-cli-shared'
+
+import { resolve } from 'path'
+
+export default defineConfig({
+  plugins: [
+    uni(),
+    vueJsx(),
+    AutoImport({
+      imports: ['vue', 'vue-router'],
+      dts: 'types/auto-imports.d.ts',
+    }),
+  ],
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, './src'),
+    },
+  },
+  css: {
+    postcss: {
+      plugins: [
+        require('postcss-import')({
+          resolve(id: any) {
+            if (id.startsWith('~@/')) {
+              return resolve(process.env.UNI_INPUT_DIR as string, id.substr(3))
+            } else if (id.startsWith('@/')) {
+              return resolve(process.env.UNI_INPUT_DIR as string, id.substr(2))
+            } else if (id.startsWith('/') && !id.startsWith('//')) {
+              return resolve(process.env.UNI_INPUT_DIR as string, id.substr(1))
+            }
+            return id
+          },
+        }),
+        require('tailwindcss')(),
+        // 根据平台差异进行不同的样式处理
+        ...(process.env.UNI_PLATFORM !== 'h5' ? [] : []),
+        /* ******* */
+        uniPostcssPlugin(),
+        require('autoprefixer')({
+          remove: true,
+        }),
+      ],
+    },
+  },
+})
+~~~
+
