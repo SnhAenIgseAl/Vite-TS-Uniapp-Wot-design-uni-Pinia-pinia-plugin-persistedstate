@@ -22,7 +22,7 @@ npm i pinia --legacy-peer-deps
 ## 1. tailwindCss
 
 ~~~sh
-npm install -D tailwindcss postcss autoprefixer
+npm install -D tailwindcss postcss autoprefixer postcss-class-rename css-byebye
 ~~~
 
 `tailwind.config.cjs`
@@ -57,10 +57,6 @@ module.exports = {
 ~~~
 
 
-
-~~~sh
-npm install -D postcss-class-rename css-byebye
-~~~
 
 `vite.config.ts`
 
@@ -186,4 +182,69 @@ export default defineConfig({
   },
 })
 ~~~
+
+
+
+
+
+## 2. vk-uview-ui
+
+> https://vkuviewdoc.fsq.pub/components/icon.html
+
+~~~sh
+npm i vk-uview-ui
+~~~
+
+
+
+`main.ts`
+
+~~~ts
+import uView from 'vk-uview-ui'
+import { createSSRApp } from 'vue'
+import App from './App.vue'
+import pinia from './store'
+
+export function createApp() {
+    const app = createSSRApp(App)
+    app.use(uView)
+    app.use(pinia)
+    return {
+        app,
+    }
+}
+
+~~~
+
+`uni.scss`
+
+```scss
+/* 颜色变量 */
+@import 'vk-uview-ui/theme.scss';
+```
+
+`pages.json`
+
+```json
+"easycom": {
+    "autoscan": true,
+    "custom": {
+        "^u-(.*)": "vk-uview-ui/components/u-$1/u-$1.vue"
+    }
+}
+```
+
+`app.vue`
+
+```vue
+<style lang="scss">
+@import 'vk-uview-ui/index.scss';
+</style>
+```
+
+使用
+
+```vue
+<u-button>月落</u-button>
+```
 
