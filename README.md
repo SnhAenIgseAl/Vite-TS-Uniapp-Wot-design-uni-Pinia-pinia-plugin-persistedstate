@@ -216,6 +216,16 @@ export function createApp() {
 
 ~~~
 
+`vk-uview-ui.d.ts`
+
+```ts
+declare module 'vk-uview-ui' {
+    const install: PluginInstallFunction;
+}
+```
+
+
+
 `uni.scss`
 
 ```scss
