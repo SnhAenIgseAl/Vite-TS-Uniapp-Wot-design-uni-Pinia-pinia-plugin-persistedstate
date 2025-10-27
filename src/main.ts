@@ -1,11 +1,11 @@
 import { createSSRApp } from 'vue'
 
-import pinia from './store'
+import { setupStore } from './stores'
 import App from './App.vue'
 
 export function createApp() {
   const app = createSSRApp(App)
-  app.use(pinia)
+  setupStore(app);
   return {
     app,
   }

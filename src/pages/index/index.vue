@@ -1,15 +1,15 @@
 <template>
   <view class="content">
-
+    <wd-button>按钮</wd-button>
   </view>
 </template>
 
 <script setup lang="ts">
-import { useCounterStore } from "@/store/modules/counter";
+import { useTabStore } from "@/stores";
 
-let useCounter = useCounterStore()
+let tabStore = useTabStore()
 
-console.log(useCounter.counter);
+console.log(tabStore.tabIndex);
 
 </script>
 
